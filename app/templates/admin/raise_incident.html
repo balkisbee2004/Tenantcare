@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}Raise Incident{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="bi bi-buildings-fill"></i>
+            <span>TenantCare</span>
+        </div>
+
+        <nav>
+
+            <ul>
+
+                <li>
+                    <a href="/admin">
+                        <i class="bi bi-speedometer2"></i>
+                        Dashboard
+                    </a>
+                </li>
+
+                <li>
+                    <a class="active" href="/admin/raise-incident">
+                        <i class="bi bi-plus-circle"></i>
+                        Raise Incident
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/incidents">
+                        <i class="bi bi-ticket-detailed"></i>
+                        Incidents
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/buildings-units">
+                        <i class="bi bi-buildings"></i>
+                        Buildings
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/tenants">
+                        <i class="bi bi-people"></i>
+                        Tenants
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/technicians">
+                        <i class="bi bi-person-workspace"></i>
+                        Technicians
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/vendors">
+                        <i class="bi bi-truck"></i>
+                        Vendors
+                    </a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div class="left-header">
+
+                <button
+                    id="sidebarToggle"
+                    class="icon-btn">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <h2>Raise New Incident</h2>
+
+            </div>
+
+        </header>
+
+        <section class="content">
+
+            <div class="page-header">
+
+                <div>
+
+                    <h1>Raise Incident</h1>
+
+                    <p>
+                        Create a maintenance ticket on behalf of a tenant or staff.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <form
+                    method="POST"
+                    action="/api/incidents">
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label>Building</label>
+
+                            <select name="building_id" required>
+
+                                <option>Select Building</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Unit</label>
+
+                            <select name="unit_id">
+
+                                <option>Select Unit</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Tenant</label>
+
+                            <select name="tenant_id">
+
+                                <option>Select Tenant</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Incident Scope</label>
+
+                            <select name="scope">
+
+                                <option>Unit</option>
+                                <option>Floor</option>
+                                <option>Building</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Category</label>
+
+                            <select name="category_id">
+
+                                <option>Select Category</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Incident Type</label>
+
+                            <select name="incident_type_id">
+
+                                <option>Select Incident Type</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Priority</label>
+
+                            <select name="priority">
+
+                                <option>Emergency</option>
+                                <option>High</option>
+                                <option selected>Medium</option>
+                                <option>Low</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Reported By</label>
+
+                            <select name="reported_by">
+
+                                <option>Tenant</option>
+                                <option>Security Guard</option>
+                                <option>Building Manager</option>
+                                <option>Housekeeping</option>
+                                <option>Facility Manager</option>
+                                <option>Reception</option>
+                                <option>Admin</option>
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Preferred Visit Date</label>
+
+                            <input
+                                type="date"
+                                name="preferred_date">
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label>Preferred Visit Time</label>
+
+                            <input
+                                type="time"
+                                name="preferred_time">
+
+                        </div>
+
+                    </div>
+
+                    <div class="form-group mt-30">
+
+                        <label>Incident Title</label>
+
+                        <input
+                            type="text"
+                            name="title"
+                            placeholder="Enter Incident Title"
+                            required>
+
+                    </div>
+
+                    <div class="form-group mt-20">
+
+                        <label>Description</label>
+
+                        <textarea
+                            name="description"
+                            placeholder="Describe the incident..."
+                            required></textarea>
+
+                    </div>
+
+                    <div class="form-group mt-20">
+
+                        <label>Attachment</label>
+
+                        <input
+                            type="file"
+                            name="attachment">
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button
+                            type="reset"
+                            class="btn btn-secondary">
+
+                            Clear
+
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary">
+
+                            <i class="bi bi-send"></i>
+
+                            Create Incident
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+{% block page_js %}
+
+<script src="{{ url_for('static', path='js/admin.js') }}"></script>
+
+{% endblock %}

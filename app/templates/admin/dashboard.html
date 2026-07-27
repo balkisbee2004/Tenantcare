@@ -1,0 +1,1217 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | TenantCare{% endblock %}
+
+{% block page_css %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='css/admin.css') }}?v=4"
+>
+{% endblock %}
+
+{% block content %}
+
+<div class="layout">
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <i class="bi bi-buildings-fill"></i>
+            <span>TenantCare</span>
+        </div>
+
+        <nav>
+            <ul>
+
+                <li>
+                    <a class="active" href="/admin">
+                        <i class="bi bi-speedometer2"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/raise-incident">
+                        <i class="bi bi-plus-circle"></i>
+                        <span>Raise Incident</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/incidents">
+                        <i class="bi bi-ticket-detailed"></i>
+                        <span>Incidents</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/buildings-units">
+                        <i class="bi bi-buildings"></i>
+                        <span>Buildings</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/tenants">
+                        <i class="bi bi-people"></i>
+                        <span>Tenants</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/technicians">
+                        <i class="bi bi-person-workspace"></i>
+                        <span>Technicians</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/vendors">
+                        <i class="bi bi-truck"></i>
+                        <span>Vendors</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/reports">
+                        <i class="bi bi-bar-chart-line"></i>
+                        <span>Reports</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/notifications">
+                        <i class="bi bi-bell"></i>
+                        <span>Notifications</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="/admin/logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
+    </aside>
+
+    <!-- =====================================================
+         MAIN
+    ====================================================== -->
+
+    <main class="main">
+
+        <!-- =================================================
+             TOPBAR
+        ================================================== -->
+
+        <header class="topbar">
+
+            <div class="left-header">
+
+                <button
+                    id="sidebarToggle"
+                    class="icon-btn"
+                    type="button"
+                    aria-label="Toggle sidebar"
+                >
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div class="search">
+                    <i class="bi bi-search"></i>
+
+                    <input
+                        id="tableSearch"
+                        type="text"
+                        placeholder="Search recent incidents..."
+                        autocomplete="off"
+                    >
+                </div>
+
+            </div>
+
+            <div class="right-header">
+
+                <div class="notification-wrapper">
+
+                    <button
+                        id="notificationBtn"
+                        class="icon-btn notification-button"
+                        type="button"
+                        aria-label="Notifications"
+                    >
+                        <i class="bi bi-bell"></i>
+                        <span
+                            id="notificationBadge"
+                            class="notification-badge"
+                        >
+                            0
+                        </span>
+                    </button>
+
+                    <div
+                        id="notificationPanel"
+                        class="notification-dropdown hidden"
+                    >
+                        <div class="notification-dropdown-header">
+                            <h4>Notifications</h4>
+
+                            <a href="/admin/notifications">
+                                View all
+                            </a>
+                        </div>
+
+                        <div id="headerNotificationList">
+                            <div class="dashboard-empty-state">
+                                No notifications
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="profile">
+
+                    <div class="profile-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="profile-info">
+                        <h4>Administrator</h4>
+                        <p>System Admin</p>
+                    </div>
+
+                    <i class="bi bi-chevron-down profile-arrow"></i>
+
+                    <div class="profile-menu">
+
+                        <a href="/admin/profile">
+                            <i class="bi bi-person"></i>
+                            My Profile
+                        </a>
+
+                        <a href="/admin/settings">
+                            <i class="bi bi-gear"></i>
+                            Settings
+                        </a>
+
+                        <a href="/admin/logout">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Logout
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- =================================================
+             DASHBOARD CONTENT
+        ================================================== -->
+
+        <section class="content dashboard-content">
+
+            <div class="page-header">
+
+                <div>
+                    <h1>Admin Dashboard</h1>
+
+                    <p>
+                        Monitor incidents, assignments, technicians,
+                        vendors and SLA performance.
+                    </p>
+                </div>
+
+                <div class="header-actions">
+
+                    <button
+                        id="refreshDashboardBtn"
+                        class="btn btn-secondary"
+                        type="button"
+                    >
+                        <i class="bi bi-arrow-clockwise"></i>
+                        Refresh
+                    </button>
+
+                    <a
+                        href="/admin/raise-incident"
+                        class="btn btn-primary"
+                    >
+                        <i class="bi bi-plus-circle"></i>
+                        Raise Incident
+                    </a>
+
+                </div>
+
+            </div>
+
+            <!-- =================================================
+                 KPI CARDS
+            ================================================== -->
+
+            <div class="kpi-grid dashboard-kpi-grid">
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">Total Incidents</div>
+
+                    <div
+                        id="totalIncidents"
+                        class="kpi-value"
+                        data-counter="0"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change">
+                        All registered incidents
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-ticket-detailed"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">Open Incidents</div>
+
+                    <div
+                        id="openIncidents"
+                        class="kpi-value"
+                        data-counter="0"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change kpi-warning-text">
+                        Requires attention
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-folder2-open"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">Pending Acceptance</div>
+
+                    <div
+                        id="pendingAcceptance"
+                        class="kpi-value"
+                        data-counter="0"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change kpi-warning-text">
+                        Waiting for technician
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">In Progress</div>
+
+                    <div
+                        id="inProgress"
+                        class="kpi-value"
+                        data-counter="0"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change">
+                        Active maintenance work
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-tools"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">Report Pending</div>
+
+                    <div
+                        id="reportPending"
+                        class="kpi-value"
+                        data-counter="0"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change kpi-warning-text">
+                        Awaiting admin review
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">Resolved Incidents</div>
+
+                    <div
+                        id="resolvedIncidents"
+                        class="kpi-value"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change">
+                        Successfully resolved
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card">
+
+                    <div class="kpi-title">Closed Incidents</div>
+
+                    <div
+                        id="closedIncidents"
+                        class="kpi-value"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change">
+                        Fully completed tickets
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-check2-all"></i>
+                    </div>
+
+                </article>
+
+                <article class="kpi-card kpi-danger-card">
+
+                    <div class="kpi-title">SLA Breached</div>
+
+                    <div
+                        id="slaBreached"
+                        class="kpi-value"
+                        data-counter="0"
+                    >
+                        0
+                    </div>
+
+                    <div class="kpi-change kpi-danger-text">
+                        Immediate action required
+                    </div>
+
+                    <div class="kpi-icon">
+                        <i class="bi bi-alarm"></i>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 CHARTS ROW 1
+            ================================================== -->
+
+            <div class="dashboard-chart-grid">
+
+                <article class="card chart-card dashboard-chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Incidents by Category</h3>
+
+                            <small>
+                                Number of incidents raised under each category
+                            </small>
+                        </div>
+
+                        <i class="bi bi-bar-chart chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="chart-container category-chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+
+                </article>
+
+                <article class="card chart-card dashboard-chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Incidents by Priority</h3>
+
+                            <small>
+                                Current urgency distribution
+                            </small>
+                        </div>
+
+                        <i class="bi bi-pie-chart chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="chart-container doughnut-chart-container">
+                        <canvas id="priorityChart"></canvas>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 CHARTS ROW 2
+            ================================================== -->
+
+            <div class="dashboard-chart-grid">
+
+                <article class="card chart-card dashboard-chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Monthly Incident Trend</h3>
+
+                            <small>
+                                Created and resolved incidents by month
+                            </small>
+                        </div>
+
+                        <i class="bi bi-graph-up chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="monthlyTrendChart"></canvas>
+                    </div>
+
+                </article>
+
+                <article class="card chart-card dashboard-chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Incidents by Status</h3>
+
+                            <small>
+                                Current incident workflow distribution
+                            </small>
+                        </div>
+
+                        <i class="bi bi-diagram-3 chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 CHARTS ROW 3
+            ================================================== -->
+
+            <div class="dashboard-chart-grid">
+
+                <article class="card chart-card dashboard-chart-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Technician Workload</h3>
+
+                            <small>
+                                Assignments and completed work by technician
+                            </small>
+                        </div>
+
+                        <i class="bi bi-person-workspace chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="technicianWorkloadChart"></canvas>
+                    </div>
+
+                </article>
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Incidents by Building</h3>
+
+                            <small>
+                                Buildings generating the most incidents
+                            </small>
+                        </div>
+
+                        <i class="bi bi-buildings chart-header-icon"></i>
+
+                    </div>
+
+                    <div id="buildingIncidentList">
+                        <div class="dashboard-empty-state">
+                            Loading building information...
+                        </div>
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 INCIDENT WORKFLOW
+            ================================================== -->
+
+            <article class="card dashboard-section-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Incident Workflow</h3>
+                        <small>Live incident lifecycle distribution</small>
+                    </div>
+
+                    <i class="bi bi-bezier2 chart-header-icon"></i>
+
+                </div>
+
+                <div class="summary-grid workflow-summary-grid">
+
+                    <div class="summary-item">
+                        <span>New</span>
+                        <strong id="newIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Awaiting Assignment</span>
+                        <strong id="awaitingAssignmentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Assigned</span>
+                        <strong id="assignedIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Accepted</span>
+                        <strong id="acceptedIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Traveling</span>
+                        <strong id="travelingIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Arrived</span>
+                        <strong id="arrivedIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Paused</span>
+                        <strong id="pausedIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Work Completed</span>
+                        <strong id="completedIncidentCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Pending Approval</span>
+                        <strong id="pendingApprovalCount">0</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Reopened</span>
+                        <strong id="reopenedIncidentCount">0</strong>
+                    </div>
+
+                </div>
+
+            </article>
+
+            <div class="dashboard-information-grid">
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Priority Summary</h3>
+                            <small>Current incident urgency totals</small>
+                        </div>
+
+                        <i class="bi bi-exclamation-diamond chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <div class="summary-item">
+                            <span>Emergency</span>
+                            <strong id="emergencyPriorityCount">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>High</span>
+                            <strong id="highPriorityCount">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Medium</span>
+                            <strong id="mediumPriorityCount">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Low</span>
+                            <strong id="lowPriorityCount">0</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Technician Availability</h3>
+                            <small>Current workforce availability</small>
+                        </div>
+
+                        <i class="bi bi-person-badge chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <div class="summary-item">
+                            <span>Total</span>
+                            <strong id="totalTechnicians">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Available</span>
+                            <strong id="availableTechnicians">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Busy</span>
+                            <strong id="busyTechnicians">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Inactive</span>
+                            <strong id="inactiveTechnicians">0</strong>
+                        </div>
+
+                        <div class="summary-item summary-wide">
+                            <span>On Leave</span>
+                            <strong id="onLeaveTechnicians">0</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <div class="dashboard-information-grid">
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Vendor Summary</h3>
+                            <small>Registered service providers</small>
+                        </div>
+
+                        <i class="bi bi-truck chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <div class="summary-item">
+                            <span>Total Vendors</span>
+                            <strong id="totalVendors">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Active Vendors</span>
+                            <strong id="activeVendors">0</strong>
+                        </div>
+
+                        <div class="summary-item summary-wide">
+                            <span>Inactive Vendors</span>
+                            <strong id="inactiveVendors">0</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Property Summary</h3>
+                            <small>Buildings and unit occupancy</small>
+                        </div>
+
+                        <i class="bi bi-houses chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="summary-grid">
+
+                        <div class="summary-item">
+                            <span>Total Buildings</span>
+                            <strong id="totalBuildings">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Active Buildings</span>
+                            <strong id="activeBuildings">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Total Units</span>
+                            <strong id="totalUnits">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Occupied Units</span>
+                            <strong id="occupiedUnits">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Vacant Units</span>
+                            <strong id="vacantUnits">0</strong>
+                        </div>
+
+                        <div class="summary-item">
+                            <span>Maintenance Units</span>
+                            <strong id="maintenanceUnits">0</strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 RECENT INCIDENTS
+            ================================================== -->
+
+            <article class="card dashboard-section-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Recent Incidents</h3>
+
+                        <small>
+                            Latest incidents recorded in TenantCare
+                        </small>
+                    </div>
+
+                    <a
+                        href="/admin/incidents"
+                        class="card-link"
+                    >
+                        View all incidents
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+                <div class="table-container">
+
+                    <table id="recentIncidentsTable">
+
+                        <thead>
+                            <tr>
+                                <th>Ticket</th>
+                                <th>Building</th>
+                                <th>Unit</th>
+                                <th>Tenant</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Technician</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentIncidentsBody">
+
+                            <tr>
+                                <td
+                                    colspan="10"
+                                    class="dashboard-table-message"
+                                >
+                                    Loading recent incidents...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </article>
+
+            <!-- =================================================
+                 TECHNICIAN PERFORMANCE AND QUICK ACTIONS
+            ================================================== -->
+
+            <div class="dashboard-information-grid">
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Technician Performance</h3>
+
+                            <small>
+                                Assignment completion and resolution performance
+                            </small>
+                        </div>
+
+                        <a
+                            href="/admin/technicians"
+                            class="card-link"
+                        >
+                            View technicians
+                        </a>
+
+                    </div>
+
+                    <div
+                        id="technicianPerformanceList"
+                        class="performance-list"
+                    >
+                        <div class="dashboard-empty-state">
+                            Loading technician performance...
+                        </div>
+                    </div>
+
+                </article>
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <small>Frequently used admin operations</small>
+                        </div>
+
+                        <i class="bi bi-lightning-charge chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="quick-action-grid">
+
+                        <a
+                            href="/admin/raise-incident"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-plus-circle"></i>
+                            <span>Raise Incident</span>
+                        </a>
+
+                        <a
+                            href="/admin/incidents"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-ticket-detailed"></i>
+                            <span>View Incidents</span>
+                        </a>
+
+                        <a
+                            href="/admin/technicians"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-person-workspace"></i>
+                            <span>Technicians</span>
+                        </a>
+
+                        <a
+                            href="/admin/vendors"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-truck"></i>
+                            <span>Vendors</span>
+                        </a>
+
+                        <a
+                            href="/admin/buildings-units"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-buildings"></i>
+                            <span>Buildings</span>
+                        </a>
+
+                        <a
+                            href="/admin/reports"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-bar-chart-line"></i>
+                            <span>Reports</span>
+                        </a>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 VENDOR PERFORMANCE AND SLA
+            ================================================== -->
+
+            <div class="dashboard-information-grid">
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>Vendor Performance</h3>
+
+                            <small>
+                                Assignment completion and resolution totals
+                            </small>
+                        </div>
+
+                        <a
+                            href="/admin/vendors"
+                            class="card-link"
+                        >
+                            View vendors
+                        </a>
+
+                    </div>
+
+                    <div
+                        id="vendorPerformanceList"
+                        class="performance-list"
+                    >
+                        <div class="dashboard-empty-state">
+                            Loading vendor performance...
+                        </div>
+                    </div>
+
+                </article>
+
+                <article class="card dashboard-section-card">
+
+                    <div class="card-header">
+
+                        <div>
+                            <h3>SLA Overview</h3>
+
+                            <small>
+                                Current response and resolution SLA health
+                            </small>
+                        </div>
+
+                        <i class="bi bi-stopwatch chart-header-icon"></i>
+
+                    </div>
+
+                    <div class="sla-dashboard-grid">
+
+                        <div class="sla-dashboard-item">
+                            <span>Total SLA Records</span>
+                            <strong id="totalSlaRecords">0</strong>
+                        </div>
+
+                        <div class="sla-dashboard-item">
+                            <span>Running</span>
+                            <strong id="runningSlaCount">0</strong>
+                        </div>
+
+                        <div class="sla-dashboard-item">
+                            <span>Warning</span>
+                            <strong id="warningSlaCount">0</strong>
+                        </div>
+
+                        <div class="sla-dashboard-item">
+                            <span>Within SLA</span>
+                            <strong id="withinSlaCount">0</strong>
+                        </div>
+
+                        <div class="sla-dashboard-item">
+                            <span>Breached</span>
+                            <strong id="breachedSlaCount">0</strong>
+                        </div>
+
+                        <div class="sla-dashboard-item">
+                            <span>Response Breached</span>
+                            <strong id="responseBreachedCount">0</strong>
+                        </div>
+
+                        <div class="sla-dashboard-item">
+                            <span>Resolution Breached</span>
+                            <strong id="resolutionBreachedCount">0</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="sla-progress-list">
+
+                        <div class="sla-progress-item">
+
+                            <div class="sla-progress-header">
+                                <span>Within SLA</span>
+                                <strong id="withinSlaPercentage">0%</strong>
+                            </div>
+
+                            <div class="performance-track">
+                                <div
+                                    id="withinSlaProgress"
+                                    class="sla-progress-fill sla-progress-success"
+                                ></div>
+                            </div>
+
+                        </div>
+
+                        <div class="sla-progress-item">
+
+                            <div class="sla-progress-header">
+                                <span>Warning</span>
+                                <strong id="warningSlaPercentage">0%</strong>
+                            </div>
+
+                            <div class="performance-track">
+                                <div
+                                    id="warningSlaProgress"
+                                    class="sla-progress-fill sla-progress-warning"
+                                ></div>
+                            </div>
+
+                        </div>
+
+                        <div class="sla-progress-item">
+
+                            <div class="sla-progress-header">
+                                <span>Breached</span>
+                                <strong id="breachedSlaPercentage">0%</strong>
+                            </div>
+
+                            <div class="performance-track">
+                                <div
+                                    id="breachedSlaProgress"
+                                    class="sla-progress-fill sla-progress-danger"
+                                ></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+            <!-- =================================================
+                 RECENT NOTIFICATIONS
+            ================================================== -->
+
+            <article class="card dashboard-section-card">
+
+                <div class="card-header">
+
+                    <div>
+                        <h3>Recent Notifications</h3>
+
+                        <small>
+                            Latest assignment, workflow and SLA activity
+                        </small>
+                    </div>
+
+                    <a
+                        href="/admin/notifications"
+                        class="card-link"
+                    >
+                        View all notifications
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+
+                <div
+                    id="dashboardNotificationList"
+                    class="dashboard-notification-list"
+                >
+                    <div class="dashboard-empty-state">
+                        Loading notifications...
+                    </div>
+                </div>
+
+            </article>
+
+        </section>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+{% block page_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<script src="{{ url_for('static', path='js/admin.js') }}?v=4"></script>
+
+{% endblock %}

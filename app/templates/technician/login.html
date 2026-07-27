@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Technician Login{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/technician.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="tech-login-page">
+    <div class="tech-login-card">
+        <div class="tech-login-brand">
+            <div class="tech-brand-icon"><i class="bi bi-tools"></i></div>
+            <h1>Technician Login</h1>
+            <p>Access assignments, work updates and reports.</p>
+        </div>
+
+        <form method="post" action="/api/technicians/login">
+            <div class="tech-field">
+                <label for="technicianEmail">Email or Technician Code</label>
+                <input id="technicianEmail" name="username" type="text" placeholder="TECH-001 or email address" required>
+            </div>
+
+            <div class="tech-field" style="margin-top:16px;">
+                <label for="technicianPassword">Password</label>
+                <input id="technicianPassword" name="password" type="password" placeholder="Enter password" required>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:9px;margin:16px 0;color:#cbd5e1;font-size:13px;">
+                <input id="toggleTechnicianPassword" type="checkbox" style="width:auto;">
+                Show password
+            </label>
+
+            <button class="tech-btn tech-btn-primary" style="width:100%;" type="submit">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Sign In
+            </button>
+        </form>
+
+        <div class="tech-login-footer">
+            TenantCare Enterprise © {{ current_year|default(2026) }}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', path='js/technician.js') }}"></script>
+{% endblock %}

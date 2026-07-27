@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Technician Profile{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', path='css/technician.css') }}">{% endblock %}
+{% block content %}
+
+<div class="tech-layout">
+    <aside class="tech-sidebar">
+        <div class="tech-brand">
+            <div class="tech-brand-icon"><i class="bi bi-tools"></i></div>
+            <div class="tech-brand-copy">
+                <h2>TenantCare</h2>
+                <p>Technician Portal</p>
+            </div>
+        </div>
+
+        <nav class="tech-nav">
+
+<a class="" href="/technician"><i class="bi bi-speedometer2"></i><span class="tech-nav-label">Dashboard</span></a>
+<a class="" href="/technician/assignments"><i class="bi bi-clipboard-check"></i><span class="tech-nav-label">Assignments</span></a>
+<a class="" href="/technician/work-history"><i class="bi bi-clock-history"></i><span class="tech-nav-label">Work History</span></a>
+<a class="active" href="/technician/profile"><i class="bi bi-person-circle"></i><span class="tech-nav-label">Profile</span></a>
+
+        </nav>
+
+        <div class="tech-sidebar-footer">
+            <a href="/technician/login">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="tech-main">
+        <header class="tech-topbar">
+            <div class="tech-topbar-left">
+                <button id="techSidebarToggle" class="tech-icon-btn" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="tech-search">
+                    <i class="bi bi-search"></i>
+                    <input id="techTableSearch" type="search" placeholder="Search assignments or tickets">
+                </div>
+            </div>
+
+            <div class="tech-topbar-right">
+                <button class="tech-icon-btn" type="button" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="tech-profile-chip">
+                    <div class="tech-avatar">TK</div>
+                    <div class="tech-profile-copy">
+                        <strong>{{ technician_name|default('Technician') }}</strong>
+                        <small>{{ technician_department|default('Maintenance Team') }}</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+<section class="tech-content">
+    <div class="tech-page-header">
+        <div><h1>My Profile</h1><p>Manage personal and work information.</p></div>
+    </div>
+
+    <div class="tech-grid tech-two-column">
+        <article class="tech-card">
+            <div class="tech-card-header"><h3>Profile Information</h3><span>Editable</span></div>
+            <form id="technicianProfileForm">
+                <div class="tech-form-grid">
+                    <div class="tech-field"><label>Technician Code</label><input value="{{ technician_code|default('TECH-001') }}" readonly></div>
+                    <div class="tech-field"><label>Full Name</label><input name="name" value="{{ technician_name|default('Technician Name') }}" required></div>
+                    <div class="tech-field"><label>Email</label><input name="email" type="email" value="{{ technician_email|default('technician@tenantcare.com') }}" required></div>
+                    <div class="tech-field"><label>Phone</label><input name="phone" value="{{ technician_phone|default('9876543210') }}" required></div>
+                    <div class="tech-field"><label>Department</label><input value="{{ technician_department|default('Plumbing') }}" readonly></div>
+                    <div class="tech-field"><label>Vendor</label><input value="{{ vendor_name|default('Prime Maintenance Services') }}" readonly></div>
+                    <div class="tech-field"><label>Availability</label><select name="availability"><option>Available</option><option>Busy</option><option>On Leave</option></select></div>
+                    <div class="tech-field"><label>Profile Photo</label><input type="file" accept="image/*"></div>
+                </div>
+                <div class="tech-actions" style="justify-content:flex-end;margin-top:20px;">
+                    <button class="tech-btn tech-btn-primary" type="submit"><i class="bi bi-check2-circle"></i> Save Changes</button>
+                </div>
+            </form>
+        </article>
+
+        <aside class="tech-card">
+            <div class="tech-card-header"><h3>Performance</h3><span>This month</span></div>
+            <div class="tech-job-list">
+                <div class="tech-job"><strong>Jobs Completed</strong><h2 style="margin:8px 0 0;">26</h2></div>
+                <div class="tech-job"><strong>Average Resolution Time</strong><h2 style="margin:8px 0 0;">1h 42m</h2></div>
+                <div class="tech-job"><strong>Effectiveness Score</strong><h2 style="margin:8px 0 0;color:#86efac;">94%</h2></div>
+                <div class="tech-job"><strong>Report Approval Rate</strong><h2 style="margin:8px 0 0;color:#93c5fd;">97%</h2></div>
+            </div>
+        </aside>
+    </div>
+</section>
+</main>
+</div>
+{% endblock %}
+{% block page_js %}<script src="{{ url_for('static', path='js/technician.js') }}"></script>{% endblock %}

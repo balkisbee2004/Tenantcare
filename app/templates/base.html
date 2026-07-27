@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {% block title %}
+        {{ page_title | default("TenantCare Enterprise") }}
+        {% endblock %}
+    </title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='css/base.css') }}?v=2"
+    >
+
+    {% block page_css %}{% endblock %}
+</head>
+
+<body>
+
+    <div id="loader" class="app-loader">
+        <div class="loader-spinner"></div>
+    </div>
+
+    {% block content %}{% endblock %}
+
+    <div id="toastContainer"></div>
+    <div id="modalContainer"></div>
+
+    <script src="{{ url_for('static', path='js/base.js') }}?v=2"></script>
+
+    {% block page_js %}{% endblock %}
+
+</body>
+
+</html>

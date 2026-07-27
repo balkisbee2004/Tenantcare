@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Technician Dashboard{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/technician.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="tech-layout">
+    <aside class="tech-sidebar">
+        <div class="tech-brand">
+            <div class="tech-brand-icon"><i class="bi bi-tools"></i></div>
+            <div class="tech-brand-copy">
+                <h2>TenantCare</h2>
+                <p>Technician Portal</p>
+            </div>
+        </div>
+
+        <nav class="tech-nav">
+
+<a class="active" href="/technician"><i class="bi bi-speedometer2"></i><span class="tech-nav-label">Dashboard</span></a>
+<a class="" href="/technician/assignments"><i class="bi bi-clipboard-check"></i><span class="tech-nav-label">Assignments</span></a>
+<a class="" href="/technician/work-history"><i class="bi bi-clock-history"></i><span class="tech-nav-label">Work History</span></a>
+<a class="" href="/technician/profile"><i class="bi bi-person-circle"></i><span class="tech-nav-label">Profile</span></a>
+
+        </nav>
+
+        <div class="tech-sidebar-footer">
+            <a href="/technician/login">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="tech-main">
+        <header class="tech-topbar">
+            <div class="tech-topbar-left">
+                <button id="techSidebarToggle" class="tech-icon-btn" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="tech-search">
+                    <i class="bi bi-search"></i>
+                    <input id="techTableSearch" type="search" placeholder="Search assignments or tickets">
+                </div>
+            </div>
+
+            <div class="tech-topbar-right">
+                <button class="tech-icon-btn" type="button" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="tech-profile-chip">
+                    <div class="tech-avatar">TK</div>
+                    <div class="tech-profile-copy">
+                        <strong>{{ technician_name|default('Technician') }}</strong>
+                        <small>{{ technician_department|default('Maintenance Team') }}</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="tech-content">
+            <div class="tech-page-header">
+                <div>
+                    <h1>Technician Dashboard</h1>
+                    <p>Track today's workload and update assigned incidents.</p>
+                </div>
+                <div class="tech-actions">
+                    <a class="tech-btn tech-btn-primary" href="/technician/assignments">
+                        <i class="bi bi-clipboard-check"></i>
+                        View Assignments
+                    </a>
+                </div>
+            </div>
+
+            <div class="tech-grid tech-kpi-grid">
+                <article class="tech-card tech-kpi">
+                    <div class="tech-kpi-icon"><i class="bi bi-inboxes"></i></div>
+                    <h2 data-tech-counter="{{ assigned_count|default(8) }}">0</h2>
+                    <p>Assigned Jobs</p>
+                </article>
+                <article class="tech-card tech-kpi">
+                    <div class="tech-kpi-icon"><i class="bi bi-play-circle"></i></div>
+                    <h2 data-tech-counter="{{ in_progress_count|default(3) }}">0</h2>
+                    <p>In Progress</p>
+                </article>
+                <article class="tech-card tech-kpi">
+                    <div class="tech-kpi-icon"><i class="bi bi-check2-circle"></i></div>
+                    <h2 data-tech-counter="{{ completed_week_count|default(12) }}">0</h2>
+                    <p>Completed This Week</p>
+                </article>
+                <article class="tech-card tech-kpi">
+                    <div class="tech-kpi-icon"><i class="bi bi-file-earmark-check"></i></div>
+                    <h2 data-tech-counter="{{ pending_report_count|default(2) }}">0</h2>
+                    <p>Reports Pending</p>
+                </article>
+            </div>
+
+            <div class="tech-grid tech-two-column">
+                <article class="tech-card">
+                    <div class="tech-card-header">
+                        <h3>Today's Assigned Work</h3>
+                        <a class="tech-muted" href="/technician/assignments">View all</a>
+                    </div>
+
+                    <div class="tech-job-list">
+                        <div class="tech-job">
+                            <div class="tech-job-top">
+                                <div>
+                                    <h4>INC-000031 · Water Leakage</h4>
+                                    <p>Palm Residency · Unit 101</p>
+                                </div>
+                                <span class="tech-badge tech-badge-danger">Emergency</span>
+                            </div>
+                            <div class="tech-job-meta">
+                                <span><i class="bi bi-clock"></i> 09:30 AM</span>
+                                <span><i class="bi bi-geo-alt"></i> Block A</span>
+                                <span><i class="bi bi-person"></i> Assigned</span>
+                            </div>
+                            <div class="tech-job-actions">
+                                <button class="tech-btn tech-btn-primary" data-tech-action="accept" data-ticket="INC-000031">Accept</button>
+                                <button class="tech-btn tech-btn-secondary" data-tech-action="travel" data-ticket="INC-000031">Start Travel</button>
+                            </div>
+                        </div>
+
+                        <div class="tech-job">
+                            <div class="tech-job-top">
+                                <div>
+                                    <h4>INC-000032 · AC Not Cooling</h4>
+                                    <p>Green Heights · Unit 304</p>
+                                </div>
+                                <span class="tech-badge tech-badge-warning">High</span>
+                            </div>
+                            <div class="tech-job-meta">
+                                <span><i class="bi bi-clock"></i> 12:00 PM</span>
+                                <span><i class="bi bi-geo-alt"></i> Tower 2</span>
+                                <span><i class="bi bi-person"></i> Accepted</span>
+                            </div>
+                            <div class="tech-job-actions">
+                                <button class="tech-btn tech-btn-secondary" data-tech-action="arrived" data-ticket="INC-000032">Mark Arrived</button>
+                                <button class="tech-btn tech-btn-primary" data-tech-action="start" data-ticket="INC-000032">Start Work</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="tech-card">
+                    <div class="tech-card-header">
+                        <h3>July 2026</h3>
+                        <span>Work Calendar</span>
+                    </div>
+                    <div class="tech-calendar">
+                        <div class="tech-calendar-head">S</div><div class="tech-calendar-head">M</div><div class="tech-calendar-head">T</div><div class="tech-calendar-head">W</div><div class="tech-calendar-head">T</div><div class="tech-calendar-head">F</div><div class="tech-calendar-head">S</div>
+                        <div class="tech-calendar-day">1</div><div class="tech-calendar-day">2</div><div class="tech-calendar-day">3</div><div class="tech-calendar-day">4</div><div class="tech-calendar-day">5</div><div class="tech-calendar-day">6</div><div class="tech-calendar-day">7</div>
+                        <div class="tech-calendar-day has-job">8</div><div class="tech-calendar-day">9</div><div class="tech-calendar-day has-job">10</div><div class="tech-calendar-day">11</div><div class="tech-calendar-day">12</div><div class="tech-calendar-day">13</div><div class="tech-calendar-day">14</div>
+                        <div class="tech-calendar-day">15</div><div class="tech-calendar-day">16</div><div class="tech-calendar-day">17</div><div class="tech-calendar-day">18</div><div class="tech-calendar-day">19</div><div class="tech-calendar-day">20</div><div class="tech-calendar-day">21</div>
+                        <div class="tech-calendar-day">22</div><div class="tech-calendar-day">23</div><div class="tech-calendar-day">24</div><div class="tech-calendar-day active">25</div><div class="tech-calendar-day has-job">26</div><div class="tech-calendar-day">27</div><div class="tech-calendar-day">28</div>
+                        <div class="tech-calendar-day">29</div><div class="tech-calendar-day">30</div><div class="tech-calendar-day">31</div>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="workReportModal" class="tech-modal">
+    <div class="tech-modal-panel">
+        <div class="tech-card-header">
+            <h3>Submit Mandatory Work Report</h3>
+            <button class="tech-icon-btn" type="button" data-close-tech-modal><i class="bi bi-x-lg"></i></button>
+        </div>
+        <form id="technicianReportForm">
+            <div class="tech-form-grid">
+                <div class="tech-field">
+                    <label>Resolution Type</label>
+                    <select required><option value="">Select resolution</option><option>Fixed</option><option>Temporary Fix</option><option>Replacement Required</option></select>
+                </div>
+                <div class="tech-field">
+                    <label>Work Duration</label>
+                    <input type="text" placeholder="Example: 1 hour 30 minutes" required>
+                </div>
+            </div>
+            <div class="tech-field" style="margin-top:15px;">
+                <label>Work Summary</label>
+                <textarea placeholder="Describe the diagnosis and work completed" required></textarea>
+            </div>
+            <div class="tech-form-grid" style="margin-top:15px;">
+                <div class="tech-field">
+                    <label>Materials Used</label>
+                    <input type="text" placeholder="Pipe connector, sealant">
+                </div>
+                <div class="tech-field">
+                    <label>Report Photos</label>
+                    <input type="file" multiple accept="image/*">
+                </div>
+            </div>
+            <div class="tech-actions" style="justify-content:flex-end;margin-top:20px;">
+                <button class="tech-btn tech-btn-secondary" type="button" data-close-tech-modal>Cancel</button>
+                <button class="tech-btn tech-btn-primary" type="submit">Submit for Approval</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', path='js/technician.js') }}"></script>
+{% endblock %}

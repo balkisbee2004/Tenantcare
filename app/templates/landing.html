@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-left">
+        <span class="badge">PROPERTY MAINTENANCE PLATFORM</span>
+        <h1>TenantCare Enterprise</h1>
+        <p>
+            A modern building maintenance platform connecting
+            tenants, technicians, vendors and administrators
+            through one intelligent workflow.
+        </p>
+
+        <div class="hero-actions">
+            <a href="/tenant" class="btn btn-primary">Tenant Portal</a>
+            <a href="/admin/login" class="btn btn-secondary">Admin Portal</a>
+        </div>
+    </div>
+
+    <div class="hero-right">
+        <div class="portal-grid">
+
+            <a class="portal-card" href="/tenant">
+                <div class="icon">🏠</div>
+                <h3>Tenant Portal</h3>
+                <p>Raise incidents using a WhatsApp-style assistant, track tickets and notifications.</p>
+            </a>
+
+            <a class="portal-card" href="/technician/login">
+                <div class="icon">👨‍🔧</div>
+                <h3>Technician Portal</h3>
+                <p>Assignments, work history, schedules, reports and profile.</p>
+            </a>
+
+            <a class="portal-card" href="/vendor/login">
+                <div class="icon">🏢</div>
+                <h3>Vendor Portal</h3>
+                <p>Manage technicians, reports, dashboards and company profile.</p>
+            </a>
+
+            <a class="portal-card" href="/admin/login">
+                <div class="icon">📊</div>
+                <h3>Admin Portal</h3>
+                <p>Dashboard, masters, incidents, approvals, analytics and reports.</p>
+            </a>
+
+        </div>
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature">
+        <h3>Automatic Technician Assignment</h3>
+        <p>Incidents are routed to the most suitable technician based on configured rules.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Real-Time Status Tracking</h3>
+        <p>Every workflow update is visible across Admin, Vendor and Tenant portals.</p>
+    </div>
+
+    <div class="feature">
+        <h3>Enterprise Dashboards</h3>
+        <p>Powerful KPI cards, charts, alerts and approval workflows for operations teams.</p>
+    </div>
+</section>
+
+<section class="stats">
+    <div class="card">
+        <h2>1500+</h2>
+        <p>Incidents Managed</p>
+    </div>
+
+    <div class="card">
+        <h2>250+</h2>
+        <p>Technicians</p>
+    </div>
+
+    <div class="card">
+        <h2>120+</h2>
+        <p>Buildings</p>
+    </div>
+
+    <div class="card">
+        <h2>99.8%</h2>
+        <p>SLA Compliance</p>
+    </div>
+</section>
+{% endblock %}

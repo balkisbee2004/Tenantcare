@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+{% block title %}Incident Management{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/admin.css') }}?v=8">
+<link rel="stylesheet" href="{{ url_for('static', path='css/components/incident-management.css') }}?v=10">
+{% endblock %}
+
+{% macro searchable_dropdown(id, label, placeholder) %}
+<div class="form-group">
+    <label for="{{ id }}Input">{{ label }}</label>
+    <div id="{{ id }}" class="searchable-dropdown">
+        <div class="sd-control">
+            <input id="{{ id }}Input" data-sd-input type="text"
+                   placeholder="{{ placeholder }}" autocomplete="off"
+                   role="combobox" aria-expanded="false">
+            <input data-sd-value type="hidden">
+            <button data-sd-clear class="sd-icon-button hidden" type="button" aria-label="Clear">
+                <i class="bi bi-x-lg"></i>
+            </button>
+            <button data-sd-toggle class="sd-icon-button" type="button" aria-label="Open options">
+                <i class="bi bi-chevron-down"></i>
+            </button>
+        </div>
+        <div data-sd-panel class="sd-panel-wrap" hidden></div>
+        <div data-sd-empty class="sd-empty hidden">No matching option</div>
+    </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="bi bi-buildings-fill"></i>
+            <span>TenantCare</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="/admin"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+                <li><a href="/admin/raise-incident"><i class="bi bi-plus-circle"></i> Raise Incident</a></li>
+                <li><a class="active" href="/admin/incidents"><i class="bi bi-ticket-detailed"></i> Incidents</a></li>
+                <li><a href="/admin/buildings-units"><i class="bi bi-buildings"></i> Buildings</a></li>
+                <li><a href="/admin/tenants"><i class="bi bi-people"></i> Tenants</a></li>
+                <li><a href="/admin/technicians"><i class="bi bi-person-workspace"></i> Technicians</a></li>
+                <li><a href="/admin/vendors"><i class="bi bi-truck"></i> Vendors</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="left-header">
+                <button id="sidebarToggle" class="icon-btn" type="button"><i class="bi bi-list"></i></button>
+                <div class="search incident-global-search">
+                    <i class="bi bi-search"></i>
+                    <input id="incidentSearch" type="search"
+                           placeholder="Search ticket, tenant, building, category or description"
+                           autocomplete="off">
+                    <button id="clearIncidentSearch" class="search-clear hidden" type="button" aria-label="Clear search">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="right-header incident-toolbar">
+                <button id="refreshIncidents" class="btn btn-secondary" type="button">
+                    <i class="bi bi-arrow-clockwise"></i><span>Refresh</span>
+                </button>
+
+                <div class="export-wrap">
+                    <button id="exportMenuButton" class="btn btn-secondary" type="button">
+                        <i class="bi bi-download"></i><span>Export</span><i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div id="exportMenu" class="export-menu hidden">
+                        <button data-export="csv" type="button"><i class="bi bi-filetype-csv"></i> CSV</button>
+                        <button data-export="print" type="button"><i class="bi bi-printer"></i> Print</button>
+                    </div>
+                </div>
+
+                <button id="openIncidentWizard" class="btn btn-primary" type="button">
+                    <i class="bi bi-plus-circle"></i> Add Incident
+                </button>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="page-header incident-page-header">
+                <div>
+                    <span class="eyebrow">OPERATIONS</span>
+                    <h1>Incident Management</h1>
+                    <p>Search, monitor and manage maintenance incidents from one workspace.</p>
+                </div>
+                <div class="last-updated">
+                    <span>Last updated</span>
+                    <strong id="incidentLastUpdated">—</strong>
+                </div>
+            </div>
+
+            <section class="incident-kpi-grid" aria-label="Incident statistics">
+                <article class="incident-kpi-card">
+                    <div class="kpi-icon kpi-blue"><i class="bi bi-ticket-detailed"></i></div>
+                    <div><span>Total Incidents</span><strong id="kpiTotalIncidents">0</strong><small>All recorded tickets</small></div>
+                </article>
+                <article class="incident-kpi-card">
+                    <div class="kpi-icon kpi-orange"><i class="bi bi-folder2-open"></i></div>
+                    <div><span>Open</span><strong id="kpiOpenIncidents">0</strong><small>Requires attention</small></div>
+                </article>
+                <article class="incident-kpi-card">
+                    <div class="kpi-icon kpi-purple"><i class="bi bi-tools"></i></div>
+                    <div><span>In Progress</span><strong id="kpiInProgressIncidents">0</strong><small>Work underway</small></div>
+                </article>
+                <article class="incident-kpi-card">
+                    <div class="kpi-icon kpi-green"><i class="bi bi-check2-circle"></i></div>
+                    <div><span>Resolved</span><strong id="kpiResolvedIncidents">0</strong><small>Successfully completed</small></div>
+                </article>
+                <article class="incident-kpi-card">
+                    <div class="kpi-icon kpi-red"><i class="bi bi-exclamation-octagon"></i></div>
+                    <div><span>Emergency</span><strong id="kpiEmergencyIncidents">0</strong><small>Highest priority</small></div>
+                </article>
+                <article class="incident-kpi-card">
+                    <div class="kpi-icon kpi-amber"><i class="bi bi-stopwatch"></i></div>
+                    <div><span>SLA Breached</span><strong id="kpiSlaBreached">0</strong><small>Overdue records</small></div>
+                </article>
+            </section>
+
+            <section class="card incident-filter-card">
+                <div class="filter-card-heading">
+                    <div><h3><i class="bi bi-funnel"></i> Advanced Filters</h3><small>Combine filters to narrow the incident list.</small></div>
+                    <button id="toggleIncidentFilters" class="btn btn-ghost" type="button">
+                        <span>Collapse</span><i class="bi bi-chevron-up"></i>
+                    </button>
+                </div>
+
+                <div id="incidentFilterBody">
+                    <div class="incident-filter-grid">
+                        {{ searchable_dropdown('filterBuilding', 'Building', 'Search building') }}
+                        {{ searchable_dropdown('filterCategory', 'Category', 'Search category') }}
+                        {{ searchable_dropdown('filterPriority', 'Priority', 'Search priority') }}
+                        {{ searchable_dropdown('filterStatus', 'Status', 'Search status') }}
+                        {{ searchable_dropdown('filterTechnician', 'Technician', 'Search technician') }}
+                    </div>
+
+                    <div class="form-actions filter-actions">
+                        <div id="activeFilterSummary" class="active-filter-summary">No filters applied</div>
+                        <div>
+                            <button id="resetIncidentFilters" class="btn btn-secondary" type="button">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </button>
+                            <button id="applyIncidentFilters" class="btn btn-primary" type="button">
+                                <i class="bi bi-funnel"></i> Apply Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bulkActionBar" class="bulk-action-bar hidden">
+                <div><strong id="selectedIncidentCount">0</strong> incident(s) selected</div>
+                <div>
+                    <button id="bulkExportIncidents" class="btn btn-secondary" type="button"><i class="bi bi-download"></i> Export</button>
+                    <button id="clearIncidentSelection" class="btn btn-secondary" type="button">Clear selection</button>
+                </div>
+            </section>
+
+            <section class="card incident-table-card">
+                <div class="card-header incident-card-header">
+                    <div>
+                        <h3>Incident Records</h3>
+                        <small id="incidentResultSummary">Loading incident records...</small>
+                    </div>
+                    <div class="table-density">
+                        <label for="incidentPageSize">Rows</label>
+                        <select id="incidentPageSize">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-container incident-table-container">
+                    <table class="incident-table">
+                        <thead>
+                            <tr>
+                                <th class="checkbox-column">
+                                    <input
+                                        id="selectAllIncidents"
+                                        type="checkbox"
+                                        aria-label="Select all visible incidents"
+                                    >
+                                </th>
+
+                                <th>Ticket</th>
+                                <th>Created At</th>
+                                <th>Resolved At</th>
+                                <th>Building / Unit</th>
+                                <th>Tenant</th>
+                                <th>Category</th>
+                                <th>Technician</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="incidentTableBody">
+                            <tr>
+                                <td colspan="10" class="text-center">
+                                    Loading incidents...
+                                </td>
+                            </tr>
+                        </tbody>    
+                    </table>
+                </div>
+
+                <div class="incident-pagination">
+                    <div id="incidentPageInfo">Showing 0–0 of 0</div>
+                    <div class="pagination-controls">
+                        <button id="firstIncidentPage" class="btn btn-secondary pagination-icon" type="button" disabled><i class="bi bi-chevron-double-left"></i></button>
+                        <button id="previousIncidentPage" class="btn btn-secondary" type="button" disabled><i class="bi bi-chevron-left"></i> Previous</button>
+                        <span id="incidentCurrentPage" class="page-pill">Page 1 of 1</span>
+                        <button id="nextIncidentPage" class="btn btn-secondary" type="button" disabled>Next <i class="bi bi-chevron-right"></i></button>
+                        <button id="lastIncidentPage" class="btn btn-secondary pagination-icon" type="button" disabled><i class="bi bi-chevron-double-right"></i></button>
+                    </div>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+
+<div id="incidentWizardModal" class="modal hidden">
+    <div id="incidentWizard" class="modal-content incident-wizard-modal">
+        <div class="modal-header">
+            <div><h2>Create Incident</h2><small>Complete the four steps to create the ticket.</small></div>
+            <button id="closeIncidentWizard" class="close" type="button">&times;</button>
+        </div>
+
+        <form id="incidentWizardForm" class="incident-wizard-body">
+            <div class="wizard-progress">
+                <button data-wizard-indicator data-number="1" class="wizard-indicator" type="button">Location</button>
+                <button data-wizard-indicator data-number="2" class="wizard-indicator" type="button">Classification</button>
+                <button data-wizard-indicator data-number="3" class="wizard-indicator" type="button">Details</button>
+                <button data-wizard-indicator data-number="4" class="wizard-indicator" type="button">Review</button>
+            </div>
+
+            <section data-wizard-step class="wizard-step">
+                <div class="wizard-step-header"><h3>Location and Tenant</h3><p>Select the building, unit and tenant.</p></div>
+                <div class="incident-form-grid">
+                    {{ searchable_dropdown('wizardBuilding', 'Building', 'Search building') }}
+                    {{ searchable_dropdown('wizardUnit', 'Unit', 'Search unit') }}
+                    {{ searchable_dropdown('wizardTenant', 'Tenant', 'Search tenant') }}
+                </div>
+            </section>
+
+            <section data-wizard-step class="wizard-step">
+                <div class="wizard-step-header"><h3>Incident Classification</h3><p>Select scope, category, type and priority.</p></div>
+                <div class="incident-form-grid">
+                    {{ searchable_dropdown('wizardScope', 'Scope', 'Search scope') }}
+                    {{ searchable_dropdown('wizardCategory', 'Category', 'Search category') }}
+                    {{ searchable_dropdown('wizardType', 'Incident Type', 'Search incident type') }}
+                    {{ searchable_dropdown('wizardPriority', 'Priority', 'Search priority') }}
+                </div>
+            </section>
+
+            <section data-wizard-step class="wizard-step">
+                <div class="wizard-step-header"><h3>Incident Details</h3><p>Add the issue description and preferred timing.</p></div>
+                <div class="form-group">
+                    <label for="wizardDescription">Description</label>
+                    <textarea id="wizardDescription" placeholder="Describe the maintenance issue clearly" required></textarea>
+                </div>
+                <div class="incident-form-grid mt-20">
+                    <div class="form-group"><label for="wizardPreferredDate">Preferred Date</label><input id="wizardPreferredDate" type="date"></div>
+                    <div class="form-group"><label for="wizardPreferredTime">Preferred Time</label><input id="wizardPreferredTime" type="time"></div>
+                </div>
+                <div class="form-group mt-20">
+                    <label>Photos or Attachments</label>
+                    <label class="file-upload-box">
+                        <input id="wizardAttachments" type="file" accept="image/*,.pdf" multiple>
+                        <span><i class="bi bi-cloud-arrow-up"></i> Click or drag files here<small>Images and PDF files</small></span>
+                    </label>
+                    <div id="wizardFileList" class="file-list"></div>
+                </div>
+                <div class="form-group mt-20">
+                    <label for="wizardIssuedBy">Issued By</label>
+                    <input id="wizardIssuedBy" type="text" value="Administrator" required>
+                </div>
+            </section>
+
+            <section data-wizard-step class="wizard-step">
+                <div class="wizard-step-header"><h3>Review Incident</h3><p>Confirm all information before creating the ticket.</p></div>
+                <div id="incidentReview" class="incident-review-grid"></div>
+            </section>
+
+            <div class="form-actions">
+                <button data-wizard-previous class="btn btn-secondary hidden" type="button"><i class="bi bi-chevron-left"></i> Previous</button>
+                <button id="cancelIncidentWizard" class="btn btn-secondary" type="button">Cancel</button>
+                <button data-wizard-next class="btn btn-primary" type="button">Next <i class="bi bi-chevron-right"></i></button>
+                <button data-wizard-submit class="btn btn-primary hidden" type="submit"><i class="bi bi-check2-circle"></i> Create Incident</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="incidentDrawerOverlay" class="incident-drawer-overlay" aria-hidden="true"></div>
+<div
+    id="incidentDrawerOverlay"
+    class="incident-drawer-overlay"
+    aria-hidden="true">
+</div>
+
+<aside
+    id="incidentDrawer"
+    class="incident-drawer"
+    aria-hidden="true"
+    aria-label="Incident details">
+
+    <div class="drawer-header">
+        <div class="drawer-title-block">
+            <h2 id="drawerTicketNumber" class="drawer-ticket">
+                Incident
+            </h2>
+
+            <p id="drawerSubtitle" class="drawer-subtitle"></p>
+        </div>
+
+        <div class="drawer-header-actions">
+            <button
+                id="editIncidentDrawer"
+                class="btn btn-secondary"
+                type="button">
+                <i class="bi bi-pencil-square"></i>
+                Edit
+            </button>
+
+            <button
+                id="saveIncidentDrawer"
+                class="btn btn-primary hidden"
+                type="button">
+                <i class="bi bi-check2"></i>
+                Save
+            </button>
+
+            <button
+                id="cancelIncidentEdit"
+                class="btn btn-secondary hidden"
+                type="button">
+                Cancel
+            </button>
+
+            <button
+                id="closeIncidentDrawer"
+                class="icon-btn"
+                type="button"
+                aria-label="Close incident drawer">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <div
+        class="drawer-tabs"
+        role="tablist"
+        aria-label="Incident detail sections">
+
+        <button
+            class="drawer-tab active"
+            data-drawer-tab="overview"
+            type="button">
+            Overview
+        </button>
+
+        <button
+            class="drawer-tab"
+            data-drawer-tab="assignment"
+            type="button">
+            Assignment & Work
+        </button>
+
+        <button
+            class="drawer-tab"
+            data-drawer-tab="timeline"
+            type="button">
+            Timeline
+        </button>
+
+        <button
+            class="drawer-tab"
+            data-drawer-tab="chat"
+            type="button">
+            Conversation
+        </button>
+
+        <button
+            class="drawer-tab"
+            data-drawer-tab="attachments"
+            type="button">
+            Files & PDF
+        </button>
+    </div>
+
+    <div
+        id="incidentDrawerBody"
+        class="drawer-body">
+    </div>
+</aside>
+
+<div id="toastContainer" class="toast-container"></div>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', path='js/admin.js') }}?v=10"></script>
+<script type="module" src="{{ url_for('static', path='js/pages/admin-incidents.js') }}?v=10"></script>
+{% endblock %}

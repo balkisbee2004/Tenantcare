@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Technician Work History{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', path='css/technician.css') }}">{% endblock %}
+{% block content %}
+
+<div class="tech-layout">
+    <aside class="tech-sidebar">
+        <div class="tech-brand">
+            <div class="tech-brand-icon"><i class="bi bi-tools"></i></div>
+            <div class="tech-brand-copy">
+                <h2>TenantCare</h2>
+                <p>Technician Portal</p>
+            </div>
+        </div>
+
+        <nav class="tech-nav">
+
+<a class="" href="/technician"><i class="bi bi-speedometer2"></i><span class="tech-nav-label">Dashboard</span></a>
+<a class="" href="/technician/assignments"><i class="bi bi-clipboard-check"></i><span class="tech-nav-label">Assignments</span></a>
+<a class="active" href="/technician/work-history"><i class="bi bi-clock-history"></i><span class="tech-nav-label">Work History</span></a>
+<a class="" href="/technician/profile"><i class="bi bi-person-circle"></i><span class="tech-nav-label">Profile</span></a>
+
+        </nav>
+
+        <div class="tech-sidebar-footer">
+            <a href="/technician/login">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <main class="tech-main">
+        <header class="tech-topbar">
+            <div class="tech-topbar-left">
+                <button id="techSidebarToggle" class="tech-icon-btn" type="button">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="tech-search">
+                    <i class="bi bi-search"></i>
+                    <input id="techTableSearch" type="search" placeholder="Search assignments or tickets">
+                </div>
+            </div>
+
+            <div class="tech-topbar-right">
+                <button class="tech-icon-btn" type="button" title="Notifications">
+                    <i class="bi bi-bell"></i>
+                </button>
+                <div class="tech-profile-chip">
+                    <div class="tech-avatar">TK</div>
+                    <div class="tech-profile-copy">
+                        <strong>{{ technician_name|default('Technician') }}</strong>
+                        <small>{{ technician_department|default('Maintenance Team') }}</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+<section class="tech-content">
+    <div class="tech-page-header">
+        <div><h1>Work History</h1><p>Review completed work and submitted reports without tenant personal information.</p></div>
+        <div class="tech-actions"><button class="tech-btn tech-btn-secondary"><i class="bi bi-download"></i> Export</button></div>
+    </div>
+
+    <div class="tech-card" style="margin-bottom:22px;">
+        <div class="tech-filter-grid">
+            <div class="tech-field"><label>Building</label><select><option>All Buildings</option><option>Palm Residency</option><option>Green Heights</option></select></div>
+            <div class="tech-field"><label>Unit</label><select><option>All Units</option><option>101</option><option>304</option></select></div>
+            <div class="tech-field"><label>Status</label><select><option>All Statuses</option><option>Report Submitted</option><option>Approved</option><option>Returned</option></select></div>
+            <div class="tech-field"><label>Date</label><input type="date"></div>
+        </div>
+    </div>
+
+    <div class="tech-card">
+        <div class="tech-table-wrap">
+            <table class="tech-table">
+                <thead><tr><th>Ticket</th><th>Building</th><th>Unit</th><th>Category</th><th>Completed</th><th>Report Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    <tr data-search-row><td>INC-000018</td><td>Palm Residency</td><td>205</td><td>Electrical</td><td>22 Jul 2026</td><td><span class="tech-badge tech-badge-success">Approved</span></td><td><button class="tech-btn tech-btn-secondary" data-open-tech-modal="historyReportModal">Open Report</button></td></tr>
+                    <tr data-search-row><td>INC-000019</td><td>Green Heights</td><td>402</td><td>Plumbing</td><td>23 Jul 2026</td><td><span class="tech-badge tech-badge-warning">Returned</span></td><td><button class="tech-btn tech-btn-warning" data-open-tech-modal="historyReportModal">Edit Report</button></td></tr>
+                    <tr data-search-row><td>INC-000020</td><td>Palm Residency</td><td>108</td><td>HVAC</td><td>24 Jul 2026</td><td><span class="tech-badge tech-badge-info">Submitted</span></td><td><button class="tech-btn tech-btn-secondary" data-open-tech-modal="historyReportModal">Open Report</button></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+</main>
+</div>
+
+<div id="historyReportModal" class="tech-modal">
+    <div class="tech-modal-panel">
+        <div class="tech-card-header"><h3>Technician Work Report</h3><button class="tech-icon-btn" data-close-tech-modal type="button"><i class="bi bi-x-lg"></i></button></div>
+        <div class="tech-form-grid">
+            <div class="tech-field"><label>Ticket</label><input value="INC-000018" readonly></div>
+            <div class="tech-field"><label>Resolution</label><input value="Fixed" readonly></div>
+            <div class="tech-field"><label>Building</label><input value="Palm Residency" readonly></div>
+            <div class="tech-field"><label>Unit</label><input value="205" readonly></div>
+        </div>
+        <div class="tech-field" style="margin-top:15px;"><label>Work Summary</label><textarea readonly>Replaced damaged switch and tested the circuit successfully.</textarea></div>
+    </div>
+</div>
+{% endblock %}
+{% block page_js %}<script src="{{ url_for('static', path='js/technician.js') }}"></script>{% endblock %}
